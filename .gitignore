@@ -1,0 +1,10 @@
+.venv/
+.env
+__pycache__/
+data/pdfs/
+outputs/
+outputs_baseline/
+index/
+.pytest_cache/
+*.egg-info/
+plan_detaille.md
