@@ -1,0 +1,59 @@
+---
+config:
+  flowchart:
+    rankSpacing: 32
+    nodeSpacing: 36
+    wrappingWidth: 260
+    padding: 12
+---
+flowchart TB
+  subgraph CAT["1 · Catalogue: once per datasheet"]
+    direction LR
+    DS["Datasheet PDF"] --> EX["★ Extract specs"] --> VA["Validate values<br/>(code)"] --> DB[("SQLite catalogue<br/>value, page, confidence")]
+    DS --> CH["Split into passages"] --> IX[("RAG index<br/>passages + embeddings")]
+  end
+
+  subgraph TEN["2 · Tender: once per call for tenders"]
+    direction TB
+    TP["Tender PDF<br/>technical specification"] --> RQ["★ Extract requirements"] --> CL{"Clear?"}
+    CL -- "vague" --> QB["Question<br/>to the buyer"]
+    CL -- "clear" --> AG["★ Agent checks<br/>each requirement"]
+    PV["PVGIS API<br/>site solar yield"] -.-> AG
+    AG --> G["GREEN<br/>SQL check on a<br/>confident value"]
+    AG --> O["ORANGE<br/>cited passage or<br/>uncertain value"]
+    AG --> R["RED<br/>nothing found:<br/>verdict unknown"]
+    G --> RK["Filter on mandatory<br/>requirements, then rank<br/>(code)"]
+    O --> RK
+    R --> RK
+    RK --> NO["★ Decision note<br/>with sources"] --> HR["Human review<br/>depth set by the worst colour"]
+  end
+
+  subgraph BEN["3 · Test bench: before release, and on every model or prompt change"]
+    direction LR
+    GT["~10 tenders<br/>with known answers"] --> SC["Scores and thresholds<br/>vs. an LLM alone"]
+  end
+
+  CAT == "catalogue + index" ==> TEN
+  TEN -. "replayed on known answers" .-> BEN
+
+  classDef ai fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#111;
+  classDef code fill:#f1f5f9,stroke:#64748b,color:#111;
+  classDef store fill:#e0f2fe,stroke:#0284c7,color:#111;
+  classDef doc fill:#ffffff,stroke:#94a3b8,stroke-dasharray:4 3,color:#111;
+  classDef human fill:#fef9c3,stroke:#ca8a04,color:#111;
+  classDef green fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#111;
+  classDef orange fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#111;
+  classDef red fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#111;
+
+  class EX,RQ,AG,NO ai;
+  class VA,CH,CL,RK,SC,PV code;
+  class DB,IX store;
+  class DS,TP,GT doc;
+  class QB,HR human;
+  class G green;
+  class O orange;
+  class R red;
+
+  style CAT fill:#f8fafc,stroke:#111111,stroke-width:2.5px,color:#111
+  style TEN fill:#f8fafc,stroke:#111111,stroke-width:2.5px,color:#111
+  style BEN fill:#f8fafc,stroke:#111111,stroke-width:2.5px,color:#111
